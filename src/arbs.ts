@@ -36,19 +36,17 @@ export function bookmakerUrl(name: string): string | null {
 
 export function parseArb(text: string): ArbAlert | null {
   if (!/profit/i.test(text)) return null;
-  const profit = (text.match(/Profit:\\s*([^\\n]+)/i) || [])[1]?.trim() || '';
-  const sport = (text.match(/Sport:\\s*([^\\n]+)/i) || [])[1]?.trim() || '';
-  const league = (text.match(/League:\\s*([^\\n]+)/i) || [])[1]?.trim() || '';
-  const event = (text.match(/Event:\\s*([^\\n]+)/i) || [])[1]?.trim() || '';
-  const start = (text.match(/Start at\\s*:\\s*([^\\n]+)/i) || [])[1]?.trim() || '';
+  const profit = (text.match(/Profit:\s*([^\n]+)/i) || [])[1]?.trim() || '';
+  const sport = (text.match(/Sport:\s*([^\n]+)/i) || [])[1]?.trim() || '';
+  const league = (text.match(/League:\s*([^\n]+)/i) || [])[1]?.trim() || '';
+  const event = (text.match(/Event:\s*([^\n]+)/i) || [])[1]?.trim() || '';
+  const start = (text.match(/Start at\s*:\s*([^\n]+)/i) || [])[1]?.trim() || '';
 
-  // parse bookmaker blocks: "Name:\n▫️SEL → ODDS\n▫️Stake: $X"
   const bets: ArbBet[] = [];
-  const lines = text.split('\\n');
+  const lines = text.split('\n');
   let current: ArbBet | null = null;
   for (const raw of lines) {
     const line = raw.trim();
-    // bookmaker header line ends with ":" and contains no odds
     const headerMatch = line.match(/^([A-Za-z0-9 .]+):$/);
     if (headerMatch) {
       if (current) bets.push(current);
@@ -56,12 +54,12 @@ export function parseArb(text: string): ArbAlert | null {
       continue;
     }
     if (current) {
-      const selOdds = line.match(/[▫️\\s]*([^\\s→]+)\\s*→\\s*([\\d.,]+)/);
+      const selOdds = line.match(/[▫️\s]*([^\s→]+)\s*→\s*([\d.,]+)/);
       if (selOdds) {
         current.selection = selOdds[1].trim();
         current.odds = selOdds[2].trim();
       }
-      const stake = line.match(/Stake:\\s*\\$?\\s*([\\d.,]+)/i);
+      const stake = line.match(/Stake:\s*\$?\s*([\d.,]+)/i);
       if (stake) current.stake = stake[1].trim();
     }
   }
