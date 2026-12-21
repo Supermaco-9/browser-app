@@ -142,18 +142,15 @@ export default function App() {
     const entry: TgMessage = { id: `m-${Date.now()}-${Math.random()}`, text, ts: Date.now() };
     setTgMessages((prev) => [entry, ...prev].slice(0, 100));
 
-    // Parse arbitrage alert
     const arb = parseArb(text);
     if (arb) {
       setArbs((prev) => [arb, ...prev].slice(0, 50));
-      // Compute calculator based on 100000
       if (arb.bets.length >= 2) {
         const o1 = parseFloat(arb.bets[0].odds);
         const o2 = parseFloat(arb.bets[1].odds);
         if (!isNaN(o1) && !isNaN(o2)) {
           const res = calcArb(o1, o2, 100000);
           setLastCalc(res);
-          // notify if return > 100000
           if (res.return1 > 100000 || res.return2 > 100000) {
             Notifications.scheduleNotificationAsync({
               content: { title: 'Arbitraje detectado', body: `${arb.event} — Profit ${res.profitPct}% (ganancia ${res.profit})` },
@@ -163,7 +160,6 @@ export default function App() {
           }
         }
       }
-      // Open each bookmaker site in a new tab with auto-refresh to keep session alive
       arb.bets.forEach((b) => {
         const url = bookmakerUrl(b.bookmaker);
         if (url) {
@@ -172,11 +168,9 @@ export default function App() {
           setTabs((prev) => [...prev, t]);
         }
       });
-      // Auto-verify odds after pages load + auto-fill
       setTimeout(() => { verifyOdds(); }, 8000);
     }
 
-    // Command handling (extensible)
     const lower = text.toLowerCase();
     const urlMatch = text.match(/https?:\/\/[^\s]+/);
     if (urlMatch && !arb) {
@@ -199,11 +193,9 @@ export default function App() {
     if (msg.type === 'scraped_odds') {
       const odds = Array.isArray(msg.odds) ? msg.odds.map((x: any) => Number(x)).filter((n: number) => !isNaN(n)) : [];
       setScrapedOdds((prev) => ({ ...prev, [tabId]: odds }));
-      // try to verify against last arb
       if (arbs.length > 0 && odds.length > 0) {
         const arb = arbs[0];
         const alertOdds = arb.bets.map((b) => parseFloat(b.odds));
-        // check if any scraped odds are close to alert odds
         const matches = odds.filter((o: number) => alertOdds.some((ao: number) => oddsClose(o, ao, 0.1)));
         if (matches.length > 0) {
           setVerifyStatus(`Tab ${tabId}: cuotas verificadas (${matches.join(', ')})`);
@@ -217,7 +209,6 @@ export default function App() {
       setVerifyStatus(`Error scraping: ${msg.error}`);
     }
   }, [arbs, handleTelegramMessage]);
-
 
   const findCredsForUrl = useCallback((url: string) => {
     try {
@@ -253,7 +244,6 @@ export default function App() {
     setCredUrl(''); setCredUser(''); setCredPass('');
   }, [credUrl, credUser, credPass]);
 
-  // Auto-refresh timers per tab
   const intervalsRef = useRef<Record<string, ReturnType<typeof setInterval>>>({});
   useEffect(() => {
     Object.values(intervalsRef.current).forEach(clearInterval);
