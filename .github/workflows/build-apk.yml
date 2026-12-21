@@ -32,7 +32,14 @@ jobs:
       - name: Expo prebuild (Android)
         run: npx expo prebuild --platform android --no-install
 
-      - name: Build APK (debug)
+      - name: Make debug build bundle JS (not load from Metro)
+        run: |
+          cd android/app
+          sed -i 's|^[[:space:]]*// debuggableVariants = .*|    debuggableVariants = []|' build.gradle
+          grep -n "debuggableVariants" build.gradle || true
+          cd ../..
+
+      - name: Build APK (debug, self-contained)
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
