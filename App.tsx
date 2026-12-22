@@ -210,6 +210,7 @@ export default function App() {
     }
   }, [arbs, handleTelegramMessage]);
 
+
   const findCredsForUrl = useCallback((url: string) => {
     try {
       const host = new URL(url).hostname;
